@@ -1,3 +1,5 @@
+## CRISPIN development version
+
 ## CRISPIN 1.3.1
 
 - Fix `Permission denied` when running the bundled `bin/crispin` launcher from a pip installation. (#93, @kelly-sovacool)
