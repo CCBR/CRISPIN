@@ -36,7 +36,3 @@ mkdir -p ~/bin/crispin
 pip install ./CRISPIN -t ~/bin/crispin
 export PATH="$HOME/bin/crispin/bin:$PATH"
 ```
-
-To test the bundled launcher, run `python -m pip install '.[test]'` in a virtual
-environment from the repository root, then run `python -m pytest tests/test_packaging.py`.
-Use a non-editable install so the test checks the packaged files.
