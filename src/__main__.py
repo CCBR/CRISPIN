@@ -127,6 +127,8 @@ def run(main_path, output, _mode, force_all, **kwargs):
             raise FileNotFoundError(
                 f"Path to the crispin main.nf file not found: {main_path}"
             )
+        # Strict Nextflow module lookup needs the same path as the compiler.
+        main_path = str(pathlib.Path(main_path).resolve())
     output_dir = output if isinstance(output, pathlib.Path) else pathlib.Path(output)
     ccbr_tools.pkg_util.msg_box("Output Directory", errmsg=str(output_dir))
     if not output_dir.is_dir() or not (output_dir / "nextflow.config").exists():

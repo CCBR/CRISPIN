@@ -18,8 +18,8 @@
                     "exists": true,
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
-                    "description": "Path to comma-separated file containing information about the samples in the experiment.",
-                    "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row.",
+                    "description": "Path to a CSV samplesheet with sample, replicate, FASTQ, and control information.",
+                    "help_text": "Use the header sample,rep,fastq_1,fastq_2,control. Leave control blank for control samples. For treatment rows, control must match the sample basename of a control row in this samplesheet. Leave rep blank when not applicable and fastq_2 blank for single-end reads.",
                     "fa_icon": "fas fa-file-csv"
                 },
                 "outdir": {

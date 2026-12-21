@@ -1,5 +1,8 @@
 ## CRISPIN development version
 
+- Allow one samplesheet to associate multiple treatments and replicates with their respective control samples. (#44, @kelly-sovacool)
+- Reject samplesheets that reference control samples missing from the sheet. (#44, @kelly-sovacool)
+
 ## CRISPIN 1.3.1
 
 - Fix `Permission denied` when running the bundled `bin/crispin` launcher from a pip installation. (#93, @kelly-sovacool)
