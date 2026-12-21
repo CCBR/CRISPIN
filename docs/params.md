@@ -46,14 +46,14 @@ Define where the pipeline should find input data and save output data.
 
 ## crispr options
 
-| Parameter                    | Description                                                                                                              | Type      | Default | Required | Hidden |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------- | ------- | -------- | ------ |
-| `drugz_remove_genes`         | comma-sep str                                                                                                            | `string`  |         |          |        |
-| `drugz_half_window_size`     |                                                                                                                          | `integer` | 500     |          |        |
-| `bagel_species`              | Species for BAGEL analysis. Mouse analysis requires both gene-set paths.                                                 | `string`  | human   |          |        |
-| `bagel_core_essential_genes` | Core essential gene set. Use an absolute path visible inside the container. Human runs default to the bundled CEGv2.txt. | `string`  |         |          |        |
-| `bagel_non_essential_genes`  | Non-essential gene set. Use an absolute path visible inside the container. Human runs default to the bundled NEGv1.txt.  | `string`  |         |          |        |
-| `bagel_test_columns`         |                                                                                                                          | `string`  |         |          |        |
+| Parameter                    | Description                                                                                                                                  | Type      | Default | Required | Hidden |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------- | -------- | ------ |
+| `drugz_remove_genes`         | comma-sep str                                                                                                                                | `string`  |         |          |        |
+| `drugz_half_window_size`     |                                                                                                                                              | `integer` | 500     |          |        |
+| `bagel_species`              | Select the default BAGEL reference gene sets. Human sets come from the container; mouse sets ship with CRISPIN. (accepted: `human`\|`mouse`) | `string`  | human   |          |        |
+| `bagel_core_essential_genes` | Override the default core-essential gene set. Use an absolute path visible inside the BAGEL container.                                       | `string`  |         |          |        |
+| `bagel_non_essential_genes`  | Override the default non-essential gene set. Use an absolute path visible inside the BAGEL container.                                        | `string`  |         |          |        |
+| `bagel_test_columns`         |                                                                                                                                              | `string`  |         |          |        |
 
 ## Docker containers
 

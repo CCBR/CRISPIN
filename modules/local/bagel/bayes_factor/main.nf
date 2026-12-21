@@ -6,6 +6,7 @@ process BAGEL_BAYES_FACTOR {
 
     input:
         tuple val(meta), path(fold_change)
+        path mouse_refs
         val core_genes
         val non_essential_genes
 

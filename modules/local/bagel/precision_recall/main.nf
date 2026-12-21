@@ -7,6 +7,7 @@ process BAGEL_PRECISION_RECALL {
 
     input:
         tuple val(meta), path(bayes_factor)
+        path mouse_refs
         val core_genes
         val non_essential_genes
 

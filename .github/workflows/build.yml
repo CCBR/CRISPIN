@@ -57,20 +57,25 @@ jobs:
           crispin run -profile ci_stub -stub -preview --mode local
           # Run Nextflow directly so task failures propagate to CI.
           nextflow run "$CRISPIN_MAIN" -profile ci_stub -stub
-      - name: Test mouse BAGEL configuration
+      - name: Test bundled mouse BAGEL references
         run: |
           cd tests/
-          log=$(mktemp)
-          trap 'rm -f -- "$log"' EXIT
-          if nextflow run "$CRISPIN_MAIN" -profile ci_stub -stub --bagel_species mouse > "$log" 2>&1; then
-            echo "Mouse BAGEL unexpectedly ran without gene sets"
-            exit 1
-          fi
-          cat "$log"
-          grep -F 'Mouse BAGEL analysis requires --bagel_core_essential_genes and --bagel_non_essential_genes' "$log"
           nextflow run "$CRISPIN_MAIN" -profile ci_stub -stub --bagel_species mouse \
-            --bagel_core_essential_genes /refs/mouse-ceg.txt \
-            --bagel_non_essential_genes /refs/mouse-neg.txt --outdir results/test-mouse
+            -work-dir work/test-mouse --outdir results/test-mouse
+          for suffix in bf pr; do
+            output=$(find work/test-mouse -name "*.$suffix" -type f -print -quit)
+            if [[ -z "$output" ]]; then
+              echo "Missing BAGEL .$suffix output"
+              exit 1
+            fi
+            task_dir=$(dirname "$output")
+            for reference in CEG_mouse.txt NEG_mouse.txt; do
+              if [[ ! -s "$task_dir/bagel/$reference" ]]; then
+                echo "Missing staged $reference for BAGEL .$suffix"
+                exit 1
+              fi
+            done
+          done
       - name: Test strict-parser stub run
         env:
           NXF_SYNTAX_PARSER: v2

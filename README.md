@@ -65,11 +65,11 @@ and `--library` for the path to your library file:
 crispin run --mode slurm -profile biowulf --input samplesheet.csv --library assets/lib/yusa_library.csv
 ```
 
-For mouse data, run BAGEL with `--bagel_species mouse` and provide the
-core-essential and non-essential gene-set files using
-`--bagel_core_essential_genes` and `--bagel_non_essential_genes`. The BAGEL
-container includes only human gene sets, so make sure the mouse gene-set files
-are available inside it.
+Use `--bagel_species mouse` to select the mouse core-essential and
+non-essential gene sets. Human gene sets are the default. To use your own
+gene sets, pass `--bagel_core_essential_genes` or `--bagel_non_essential_genes`
+with absolute paths visible inside the BAGEL container. drugZ does not use
+these reference files.
 
 ## Help & Contributing
 
