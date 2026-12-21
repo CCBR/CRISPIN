@@ -2,9 +2,14 @@
 
 **CRISP**r screen sequencing analysis pipel**IN**e
 
+> formerly known as CRUISE
+
 🚧 **This project is under active development. It is not yet ready for production use.** 🚧
 
 [![build](https://github.com/CCBR/CRISPIN/actions/workflows/build.yml/badge.svg)](https://github.com/CCBR/CRISPIN/actions/workflows/build.yml)
+[![docs](https://github.com/CCBR/CRISPIN/actions/workflows/docs-mkdocs.yml/badge.svg)](https://ccbr.github.io/CRISPIN/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.13844209.svg)](https://doi.org/10.5281/zenodo.13844209)
+[![release](https://img.shields.io/github/v/release/CCBR/CRISPIN?color=blue&label=latest%20release)](https://github.com/CCBR/CRISPIN/releases/latest)
 
 ## Set up
 
@@ -42,10 +47,10 @@ crispin run --mode slurm -profile test,biowulf
 
 To run CRISPIN on your own data, you'll need to create a sample sheet.
 Take a look at the example:
-[assets/samplesheet_test_biowulf.csv](assets/samplesheet_test_biowulf.csv).
+[assets/samplesheet_test_biowulf.csv](https://github.com/CCBR/CRISPIN/tree/main/assets/samplesheet_test_biowulf.csv).
 
 You'll also need to select an appropriate library for your dataset.
-CRISPIN is bundled with several libraries in [assets/lib](assets/lib),
+CRISPIN is bundled with several libraries in [assets/lib](https://github.com/CCBR/CRISPIN/tree/main/assets/lib),
 or you can download your own.
 Once you've created a samplesheet with paths to your fastq files,
 run crispin with the `--input` option to specify the path to your sample sheet
@@ -61,7 +66,7 @@ Come across a **bug**? Open an [issue](https://github.com/CCBR/CRISPIN/issues) a
 
 Have a **question**? Ask it in [discussions](https://github.com/CCBR/CRISPIN/discussions).
 
-Want to **contribute** to this project? Check out the [contributing guidelines](docs/CONTRIBUTING.md).
+Want to **contribute** to this project? Check out the [contributing guidelines](https://github.com/CCBR/CRISPIN/tree/main/docs/CONTRIBUTING.md).
 
 ## References
 
@@ -70,4 +75,5 @@ The template takes inspiration from nektool[^1] and the nf-core template.
 If you plan to contribute your pipeline to nf-core, don't use this template -- instead follow nf-core's instructions[^2].
 
 [^1]: nektool https://github.com/beardymcjohnface/nektool
+
 [^2]: instructions for nf-core pipelines https://nf-co.re/docs/contributing/tutorials/creating_with_nf_core

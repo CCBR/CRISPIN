@@ -2,7 +2,7 @@
 process MAGECK_TEST {
 
     tag { meta.control }
-    container "${params.containers.mageck}"
+    container "${params.container_mageck}"
     label 'process_single'
 
     input:

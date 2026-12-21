@@ -18,5 +18,10 @@ url: https://ccbr.github.io/CRISPIN
 repository-code: https://github.com/CCBR/CRISPIN
 license: MIT
 type: software
-version: v0.1.1
-date-released: 2023-11-06
+identifiers:
+  - description: Archived snapshots of all versions
+    type: doi
+    value: 10.5281/zenodo.13844209
+doi: 10.5281/zenodo.13844209
+version: v1.3.1
+date-released: "2026-12-11"

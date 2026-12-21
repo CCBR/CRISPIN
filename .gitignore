@@ -45,3 +45,8 @@ output/
 
 # user-specific dev files
 *KLS*
+
+# mkdocs
+/site
+
+/node_modules/

@@ -2,7 +2,7 @@
 
 process BAGEL_PRECISION_RECALL {
     tag { meta.control }
-    container "${params.containers.bagel}"
+    container "${params.container_bagel}"
     label 'process_single'
 
     input:
@@ -16,8 +16,8 @@ process BAGEL_PRECISION_RECALL {
     BAGEL.py pr \\
       -i ${bayes_factor} \\
       -o ${bayes_factor.getBaseName(2)}.pr \\
-      -e ${params.bagel.core_essential_genes} \\
-      -n ${params.bagel.non_essential_genes}
+      -e ${params.bagel_core_essential_genes} \\
+      -n ${params.bagel_non_essential_genes}
     """
 
     stub:

@@ -1,21 +1,3 @@
-log.info """\
-CRISPIN 🍪
-=============
-NF version   : $nextflow.version
-runName      : $workflow.runName
-username     : $workflow.userName
-configs      : $workflow.configFiles
-profile      : $workflow.profile
-cmd line     : $workflow.commandLine
-start time   : $workflow.start
-projectDir   : $workflow.projectDir
-launchDir    : $workflow.launchDir
-workDir      : $workflow.workDir
-homeDir      : $workflow.homeDir
-input        : ${params.input}
-"""
-.stripIndent()
-
 // SUBMODULES
 include { INPUT_CHECK } from './subworkflows/local/input_check.nf'
 include { MAGECK      } from './subworkflows/local/mageck.nf'
@@ -26,17 +8,27 @@ include { CUTADAPT      } from './modules/CCBR/cutadapt'
 include { MAGECK_COUNT  } from './modules/local/mageck/count'
 include { DRUGZ         } from './modules/local/drugz'
 
-workflow.onComplete {
-    if (!workflow.stubRun && !workflow.commandLine.contains('-preview')) {
-        println "Running spooker"
-        def message = Utils.spooker(workflow)
-        if (message) {
-            println message
-        }
-    }
+// Plugins
+include { validateParameters; paramsSummaryLog } from 'plugin/nf-schema'
+
+workflow LOG {
+  log.info """\
+          CRISPIN 🍪 $workflow.manifest.version
+          ===================================
+          cmd line     : $workflow.commandLine
+          start time   : $workflow.start
+          launchDir    : $workflow.launchDir
+          input        : ${params.input}
+          """
+          .stripIndent()
+
+  log.info paramsSummaryLog(workflow)
 }
 
 workflow {
+    main:
+    LOG()
+    validateParameters()
     INPUT_CHECK(file(params.input))
     INPUT_CHECK.out.reads
         | set { raw_reads }
@@ -91,14 +83,22 @@ workflow {
     }
 
 
-    if (params.mageck.run) {
+    if (params.mageck_run) {
         MAGECK(ch_count)
     }
-    if (params.drugz.run) {
+    if (params.drugz_run) {
         DRUGZ(ch_count)
     }
-    if (params.bagel.run) {
+    if (params.bagel_run) {
         BAGEL(ch_count)
     }
 
+    workflow.onComplete = {
+        if (!workflow.stubRun && !workflow.commandLine.contains('-preview')) {
+            def message = Utils.spooker(workflow)
+            if (message) {
+                println message
+            }
+        }
+    }
 }

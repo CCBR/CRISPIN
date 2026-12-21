@@ -1,7 +1,7 @@
 
 process BAGEL_FOLD_CHANGE {
     tag { meta.control }
-    container "${params.containers.bagel}"
+    container "${params.container_bagel}"
     label 'process_single'
 
     input:

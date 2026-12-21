@@ -1,3 +1,3 @@
-sample,fastq_1,fastq_2,treat_or_ctrl
-s1_rep1,data/file1.fastq.gz,,treatment
-s2_rep1,data/file2.fastq.gz,,control
+sample,rep,fastq_1,fastq_2,control
+s1,rep1,data/file1.fastq.gz,,s2
+s2,rep1,data/file2.fastq.gz,,

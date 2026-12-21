@@ -2,7 +2,7 @@
 process MAGECK_COUNT {
 
     tag { meta.control }
-    container "${params.containers.mageck}"
+    container "${params.container_mageck}"
     label 'process_single'
 
     input:
@@ -20,13 +20,13 @@ process MAGECK_COUNT {
       -l ${lib} \\
       --fastq ${fastqs_sample} ${fastqs_control} \\
       --sample-label ${meta.ids},${meta.control} \\
-      -n ${params.exp_name}
+      -n ${params.exp_name}_${meta.control}
     """
 
     stub:
     """
     for ext in count count_normalized countsummary; do
-        touch ${params.exp_name}.\${ext}.txt
+        touch ${params.exp_name}_${meta.control}.\${ext}.txt
     done
     uname -a > output.txt
     echo ${task.container} >> output.txt

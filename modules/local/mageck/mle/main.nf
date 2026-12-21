@@ -3,7 +3,7 @@
 process MAGECK_MLE {
     tag { meta.control }
     label 'process_higher'
-    container "${params.containers.mageck}"
+    container "${params.container_mageck}"
 
     input:
         tuple val(meta), path(count)

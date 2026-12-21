@@ -2,7 +2,7 @@
 
 process MAGECK_VISPR { // TODO
     label 'vispr'
-    container "${params.containers.vispr}"
+    container "${params.container_vispr}"
 
     output:
         path("output.txt")
