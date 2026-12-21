@@ -15,7 +15,7 @@ repos:
       - id: trailing-whitespace
   # CCBR custom hooks
   - repo: https://github.com/CCBR/Tools
-    rev: v0.7
+    rev: v0.7.2
     hooks:
       - id: sync-nextflow-version
   # spell check
@@ -31,7 +31,7 @@ repos:
       - id: black
   # R formatting
   - repo: https://github.com/lorenzwalthert/precommit
-    rev: v0.4.3.9034
+    rev: v0.4.3.9035
     hooks:
       - id: style-files
   # general linting
