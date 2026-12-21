@@ -1,5 +1,19 @@
 ## CRISPIN development version
 
+- Add `--bagel_species mouse` for BAGEL analysis with user-supplied mouse essential and non-essential gene sets. (#75, @wong-nw)
+- Allow one samplesheet to associate multiple treatments and replicates with their respective control samples. (#44, @kelly-sovacool)
+- Reject samplesheets that reference control samples missing from the sheet. (#44, @kelly-sovacool)
+
+## CRISPIN 1.3.1
+
+- Fix `Permission denied` when running the bundled `bin/crispin` launcher from a pip installation. (#93, @kelly-sovacool)
+
+## CRISPIN 1.3.0
+
+- Pin `ccbr_tools` to v0.7. (#86, @kelly-sovacool)
+- Fix workflow startup with both Nextflow script parsers while preserving completion reporting. (#73, @kelly-sovacool)
+- Preserve executable permissions for bundled scripts in installed CRISPIN packages. (#73, @kelly-sovacool)
+- Fix Nextflow configuration parsing while preserving profile-specific resource limits. (#87, @kelly-sovacool)
 - Nextflow parameters are now validated at the start of the workflow. (#68, @kelly-sovacool)
 
 ## CRISPIN 1.2.1

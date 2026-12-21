@@ -28,6 +28,7 @@ replay_pid*
 work/
 data/
 results/
+output/
 /params.yaml
 
 # python packaging
@@ -47,3 +48,5 @@ results/
 
 # mkdocs
 /site
+
+/node_modules/
