@@ -1,5 +1,6 @@
 ## CRISPIN development version
 
+- Add `--bagel_species mouse` to select the bundled mouse core-essential and non-essential gene sets for BAGEL. (#75, @wong-nw)
 - Allow one samplesheet to associate multiple treatments and replicates with their respective control samples. (#44, @kelly-sovacool)
 - Reject samplesheets that reference control samples missing from the sheet. (#44, @kelly-sovacool)
 

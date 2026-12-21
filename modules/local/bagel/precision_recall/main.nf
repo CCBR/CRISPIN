@@ -7,6 +7,9 @@ process BAGEL_PRECISION_RECALL {
 
     input:
         tuple val(meta), path(bayes_factor)
+        path mouse_refs
+        val core_genes
+        val non_essential_genes
 
     output:
         tuple val(meta), path("*.pr"), emit: pr
@@ -16,8 +19,8 @@ process BAGEL_PRECISION_RECALL {
     BAGEL.py pr \\
       -i ${bayes_factor} \\
       -o ${bayes_factor.getBaseName(2)}.pr \\
-      -e ${params.bagel_core_essential_genes} \\
-      -n ${params.bagel_non_essential_genes}
+      -e "${core_genes}" \\
+      -n "${non_essential_genes}"
     """
 
     stub:

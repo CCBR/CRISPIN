@@ -136,14 +136,20 @@
                     "type": "integer",
                     "default": 500
                 },
+                "bagel_species": {
+                    "type": "string",
+                    "default": "human",
+                    "enum": ["human", "mouse"],
+                    "description": "Select the default BAGEL reference gene sets. Human sets come from the container; mouse sets ship with CRISPIN."
+                },
                 "bagel_core_essential_genes": {
                     "type": "string",
-                    "default": "/opt2/bagel-2.0-115/CEGv2.txt",
+                    "description": "Override the default core-essential gene set. Use an absolute path visible inside the BAGEL container.",
                     "fa_icon": "fas fa-file"
                 },
                 "bagel_non_essential_genes": {
                     "type": "string",
-                    "default": "/opt2/bagel-2.0-115/NEGv1.txt",
+                    "description": "Override the default non-essential gene set. Use an absolute path visible inside the BAGEL container.",
                     "fa_icon": "fas fa-file"
                 },
                 "bagel_test_columns": {

@@ -46,13 +46,14 @@ Define where the pipeline should find input data and save output data.
 
 ## crispr options
 
-| Parameter                    | Description   | Type      | Default                       | Required | Hidden |
-| ---------------------------- | ------------- | --------- | ----------------------------- | -------- | ------ |
-| `drugz_remove_genes`         | comma-sep str | `string`  |                               |          |        |
-| `drugz_half_window_size`     |               | `integer` | 500                           |          |        |
-| `bagel_core_essential_genes` |               | `string`  | /opt2/bagel-2.0-115/CEGv2.txt |          |        |
-| `bagel_non_essential_genes`  |               | `string`  | /opt2/bagel-2.0-115/NEGv1.txt |          |        |
-| `bagel_test_columns`         |               | `string`  |                               |          |        |
+| Parameter                    | Description                                                                                                                                  | Type      | Default | Required | Hidden |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------- | -------- | ------ |
+| `drugz_remove_genes`         | comma-sep str                                                                                                                                | `string`  |         |          |        |
+| `drugz_half_window_size`     |                                                                                                                                              | `integer` | 500     |          |        |
+| `bagel_species`              | Select the default BAGEL reference gene sets. Human sets come from the container; mouse sets ship with CRISPIN. (accepted: `human`\|`mouse`) | `string`  | human   |          |        |
+| `bagel_core_essential_genes` | Override the default core-essential gene set. Use an absolute path visible inside the BAGEL container.                                       | `string`  |         |          |        |
+| `bagel_non_essential_genes`  | Override the default non-essential gene set. Use an absolute path visible inside the BAGEL container.                                        | `string`  |         |          |        |
+| `bagel_test_columns`         |                                                                                                                                              | `string`  |         |          |        |
 
 ## Docker containers
 
