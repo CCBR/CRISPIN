@@ -1,6 +1,7 @@
 ## CRISPIN development version
 
-- Reject samplesheets that reference control samples that are not present. (#44, @kelly-sovacool)
+- Allow one samplesheet to associate multiple treatments and replicates with their respective control samples. (#44, @kelly-sovacool)
+- Reject samplesheets that reference control samples missing from the sheet. (#44, @kelly-sovacool)
 
 ## CRISPIN 1.3.1
 
