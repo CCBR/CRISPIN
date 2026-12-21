@@ -49,6 +49,8 @@ def check_samplesheet(file_in, file_out):
     """
 
     sample_mapping_dict = {}
+    control_sample_names = set()
+    control_references = []
     with open(file_in, "r", encoding="utf-8-sig") as fin:
         ## Check header
         MIN_COLS = 2
@@ -115,6 +117,11 @@ def check_samplesheet(file_in, file_out):
                 print_error("Invalid combination of columns provided!", "Line", line)
 
             sample_info = [sample_basename, rep, is_single, fastq_1, fastq_2, control]
+            if control:
+                control_references.append((sample, control))
+            else:
+                control_sample_names.add(sample_basename)
+
             ## Create sample mapping dictionary = {sample: [[ single_end, fastq_1, fastq_2,]]}
             if sample not in sample_mapping_dict:
                 sample_mapping_dict[sample] = [sample_info]
@@ -123,6 +130,14 @@ def check_samplesheet(file_in, file_out):
                     print_error("Samplesheet contains duplicate rows!", "Line", line)
                 else:
                     sample_mapping_dict[sample].append(sample_info)
+
+    for sample, control in control_references:
+        if control not in control_sample_names:
+            print_error(
+                f"Control '{control}' for sample '{sample}' does not match a control sample in the samplesheet.",
+                "Sample",
+                sample,
+            )
 
     ## Write validated samplesheet with appropriate columns
     if len(sample_mapping_dict) > 0:

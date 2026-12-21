@@ -49,6 +49,11 @@ To run CRISPIN on your own data, you'll need to create a sample sheet.
 Take a look at the example:
 [assets/samplesheet_test_biowulf.csv](https://github.com/CCBR/CRISPIN/tree/main/assets/samplesheet_test_biowulf.csv).
 
+The samplesheet header must be `sample,rep,fastq_1,fastq_2,control`.
+Leave `control` blank for control samples; each treatment row's `control` value
+must match the `sample` basename of a control row in the same sheet. Leave `rep`
+blank when it does not apply, and leave `fastq_2` blank for single-end reads.
+
 You'll also need to select an appropriate library for your dataset.
 CRISPIN is bundled with several libraries in [assets/lib](https://github.com/CCBR/CRISPIN/tree/main/assets/lib),
 or you can download your own.
