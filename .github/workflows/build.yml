@@ -31,7 +31,7 @@ jobs:
           changes=$(git diff --name-status --no-renames "$BASE_SHA" HEAD -- \
             '*.nf' '*.nf.test' '*.nf.test.snap' '*.config' '*.groovy' \
             nextflow_schema.json .github/include.yml pyproject.toml MANIFEST.in \
-            bin/ lib/ modules/ subworkflows/ tests/ assets/lib/yusa_library.csv \
+            bin/ lib/ modules/ subworkflows/ tests/ \
             ':(exclude,glob)**/*.md')
           if grep -q $'^D\t' <<< "$changes"; then
             echo "run-all=true" >> "$GITHUB_OUTPUT"
@@ -56,7 +56,7 @@ jobs:
           if [[ "$RUN_ALL" == true ]]; then
             echo 'suites=["."]' >> "$GITHUB_OUTPUT"
           elif [[ "$DETECT" == true ]]; then
-            # Keep pipeline coverage even when changed components have no tests yet.
+            # Keep end-to-end coverage when only individual components are selected.
             suites=$(jq -ce 'if type == "array" then . + ["tests/main.nf.test"] | unique else error("Expected an array of nf-test suites") end' <<< "$COMPONENTS")
             echo "suites=$suites" >> "$GITHUB_OUTPUT"
           else
@@ -69,6 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NF_TEST_SUITES: ${{ github.event_name == 'pull_request' && needs.nf-test-changes.outputs.suites || '["."]' }}
+      CRISPIN_DISABLE_SPOOKER: "1"
     strategy:
       matrix:
         python-version: ["3.13"]
@@ -113,12 +114,15 @@ jobs:
           cd tests/
           crispin init
           crispin run -profile ci_stub -stub -preview --mode local
+      - name: Generate nf-test fixtures
+        if: env.NF_TEST_SUITES != '[]'
+        run: python tests/generate_fixtures.py
       - name: Run nf-test
         if: env.NF_TEST_SUITES != '[]'
         run: |
           suites=$(jq -er '.[]' <<< "$NF_TEST_SUITES")
           mapfile -t paths <<< "$suites"
-          nf-test test --ci --verbose -- "${paths[@]}"
+          nf-test test --profile docker --ci --verbose -- "${paths[@]}"
       - name: Preview the installed pipeline with the strict parser
         env:
           NXF_SYNTAX_PARSER: v2
@@ -129,7 +133,7 @@ jobs:
         if: env.NF_TEST_SUITES != '[]'
         env:
           NXF_SYNTAX_PARSER: v2
-        run: nf-test test --ci --verbose tests/main.nf.test
+        run: nf-test test --profile docker --ci --verbose tests/main.nf.test
 
   build-status: # https://github.com/orgs/community/discussions/4324#discussioncomment-3477871
     runs-on: ubuntu-latest

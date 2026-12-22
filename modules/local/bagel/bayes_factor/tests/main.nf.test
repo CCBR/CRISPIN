@@ -1,0 +1,22 @@
+nextflow_process {
+    name "Test BAGEL_BAYES_FACTOR"
+    script "../main.nf"
+    process "BAGEL_BAYES_FACTOR"
+
+    test("Write Bayes factors from the fixture fold changes") {
+        when {
+            process {
+                """
+                input[0] = [[control: 'control'],
+                    file('$projectDir/tests/generated/counts.foldchange', checkIfExists: true)]
+                """
+            }
+        }
+        then {
+            assert process.success
+            def rows = path(process.out.bf[0][1]).readLines()
+            assert rows[0].split('\t').contains("BF")
+            assert rows.any { it.startsWith("AARS\t") }
+        }
+    }
+}

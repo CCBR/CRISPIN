@@ -4,7 +4,4 @@
   - ./nextflow.config
   - ./conf/*.config
   - ./tests/nf-test.nextflow.config
-tests/main.nf.test:
-  - ./assets/lib/yusa_library.csv
-  - ./tests/assets/*
-  - ./tests/data/*
+  - ./tests/generate_fixtures.py

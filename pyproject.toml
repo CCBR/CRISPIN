@@ -48,7 +48,6 @@ dev = [
     "nf-core >= 3.2.0"
 ]
 test = [
-    "cutadapt",
     "pytest"
 ]
 
@@ -93,7 +92,8 @@ nextflow = "==25.10.4"
 nf-test = "==0.9.5"
 
 [tool.pixi.feature.test.tasks]
-test-nextflow = "nf-test test --ci"
+generate-nf-test-fixtures = "python tests/generate_fixtures.py"
+test-nextflow = { cmd = "nf-test test --ci", depends-on = ["generate-nf-test-fixtures"], env = { CRISPIN_DISABLE_SPOOKER = "1" } }
 lint-nextflow = "nf-core pipelines schema lint"
 
 [tool.pixi.environments]

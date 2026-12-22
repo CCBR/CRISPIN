@@ -1,0 +1,22 @@
+nextflow_process {
+    name "Test BAGEL_PRECISION_RECALL"
+    script "../main.nf"
+    process "BAGEL_PRECISION_RECALL"
+
+    test("Report perfect precision at the first positive hit") {
+        when {
+            process {
+                """
+                input[0] = [[control: 'control'],
+                    file('$projectDir/tests/generated/scores.bf', checkIfExists: true)]
+                """
+            }
+        }
+        then {
+            assert process.success
+            def rows = path(process.out.pr[0][1]).readLines()
+            assert rows[0] == "Gene\tBF\tRecall\tPrecision\tFDR"
+            assert rows[1] == "AARS\t2.000\t1.000\t1.000\t0.000"
+        }
+    }
+}

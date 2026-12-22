@@ -39,21 +39,28 @@ export PATH="$HOME/bin/crispin/bin:$PATH"
 
 ## Nextflow tests
 
-Install [Pixi](https://pixi.sh/) and run these commands from the repository root
-on Linux x86-64:
+Install [Pixi](https://pixi.sh/) and Docker, then run these commands from the
+repository root on Linux x86-64:
 
 ```sh
 pixi run -e test test-nextflow
-NXF_SYNTAX_PARSER=v2 pixi run -e test test-nextflow
 pixi run -e test lint-nextflow
 ```
 
-The pipeline test loads `conf/ci_stub.config` and uses local fixtures. It does
-not need a container runtime. Pixi installs Cutadapt for the stub's version
-check as well as Nextflow, nf-test, and nf-core. To run only the pipeline suite,
-use `pixi run -e test nf-test test tests/main.nf.test`.
+The tests run the actual tools in their containers. The Pixi task generates
+synthetic fixtures and disables completion metadata staging for test runs.
+The suite covers each process and subworkflow, plus end-to-end runs starting
+from either FASTQ reads or a count table. For a single suite, pass its path:
 
-On pull requests, CI runs the pipeline smoke test for Nextflow-related changes
+```sh
+pixi run -e test test-nextflow tests/main.nf.test
+NXF_SYNTAX_PARSER=v2 pixi run -e test test-nextflow tests/main.nf.test
+```
+
+On systems with Apptainer available as `singularity`, use
+`pixi run -e test test-nextflow --profile singularity`.
+
+On pull requests, CI runs the end-to-end suite for Nextflow-related changes
 and uses `detect-nf-test-changes` to select affected module and subworkflow
 suites. Shared configuration changes and Nextflow file removals run the full
 suite, as do pushes to `main` and `develop`. Place component suites alongside

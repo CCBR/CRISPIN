@@ -26,6 +26,8 @@ replay_pid*
 # nextflow
 .nextflow*
 .nf-test/
+/.nf-test-*.nf
+/tests/generated/
 work/
 data/
 results/

@@ -1,0 +1,23 @@
+nextflow_process {
+    name "Test SAMPLESHEET_CHECK"
+    script "../samplesheet_check.nf"
+    process "SAMPLESHEET_CHECK"
+
+    test("Normalize sample IDs and retain control assignments") {
+        when {
+            process {
+                """
+                input[0] = file('$projectDir/tests/generated/samplesheet.csv', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            def rows = path(process.out.csv[0]).readLines()
+            assert rows.size() == 3
+            assert rows[0] == "sample,sample_basename,rep,single_end,fastq_1,fastq_2,control"
+            assert rows[2].startsWith("treated,treated,,1,")
+            assert rows[2].endsWith(",,control")
+        }
+    }
+}

@@ -1,0 +1,23 @@
+nextflow_process {
+    name "Test CUTADAPT"
+    script "../main.nf"
+    process "CUTADAPT"
+
+    test("Retain all high-quality single-end reads") {
+        when {
+            process {
+                """
+                input[0] = [[id: 'control', single_end: true],
+                    [file('$projectDir/tests/generated/control.fastq.gz', checkIfExists: true)]]
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert process.out.reads[0][0].id == "control"
+            assert path(process.out.log[0][1]).readLines().any {
+                it ==~ /Reads written \(passing filters\):\s+120 \(100\.0%\)/
+            }
+        }
+    }
+}

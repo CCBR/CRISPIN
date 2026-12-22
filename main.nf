@@ -94,7 +94,8 @@ workflow {
     }
 
     workflow.onComplete = {
-        if (!workflow.stubRun && !workflow.commandLine.contains('-preview')) {
+        if (!workflow.stubRun && !workflow.commandLine.contains('-preview') &&
+            System.getenv('CRISPIN_DISABLE_SPOOKER') != '1') {
             def message = Utils.spooker(workflow)
             if (message) {
                 println message

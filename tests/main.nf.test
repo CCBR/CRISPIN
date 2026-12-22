@@ -5,31 +5,50 @@ nextflow_pipeline {
     if (System.getenv("CRISPIN_MAIN")) {
         script System.getenv("CRISPIN_MAIN")
     }
-    config "../conf/ci_stub.config"
     tag "pipeline"
 
-    test("Stub run publishes validated inputs and a count table") {
-        options "-stub-run"
-
-        setup {
-            def samplesheet = new File("$projectDir/tests/assets/samplesheet.csv")
-            new File("$launchDir/samplesheet.csv").text =
-                samplesheet.text.replace(",data/", ",$projectDir/tests/data/")
-        }
-
+    test("Trim and count reads in containers") {
         when {
             params {
-                input = "$launchDir/samplesheet.csv"
-                library = "$projectDir/assets/lib/yusa_library.csv"
-                design_matrix = "$projectDir/tests/data/designmat.txt"
+                input = "$projectDir/tests/generated/samplesheet.csv"
+                library = "$projectDir/tests/generated/library.csv"
                 outdir = "$outputDir"
+                mageck_run = false
+                drugz_run = false
+                bagel_run = false
             }
         }
 
         then {
             assert workflow.success
-            assert path("$outputDir/pipeline_info/samplesheet.valid.csv").exists()
-            assert path("$outputDir/mageck_count/crispin_s2.count.txt").exists()
+            assert path("$outputDir/pipeline_info/samplesheet.valid.csv").text.contains("treated,treated,,1,")
+            def counts = path("$outputDir/mageck_count/crispin_control.count.txt").readLines()
+            assert counts.size() == 13
+            // Cutadapt clips the first synthetic barcode so MAGeCK cannot count it.
+            assert counts.contains("toy0\ttoy_gene_0\t0\t0")
+            assert counts.count { it.endsWith("\t10\t10") } == 11
+        }
+    }
+
+    test("Analyze precomputed counts with MAGeCK, drugZ, and BAGEL") {
+        when {
+            params {
+                input = "$projectDir/tests/generated/samplesheet.csv"
+                count_table = "$projectDir/tests/generated/counts.txt"
+                design_matrix = "$projectDir/tests/generated/design.txt"
+                outdir = "$outputDir"
+                bagel_test_columns = "treated"
+                drugz_remove_genes = "unused"
+                drugz_half_window_size = 25
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$outputDir/mageck_test/counts.gene_summary.txt").text.contains("AARS")
+            assert path("$outputDir/mageck_mle/counts.gene_summary.txt").text.contains("AARS")
+            assert path("$outputDir/drugz/drugz/counts.output.txt").text.contains("AARS")
+            assert path("$outputDir/bagel_precision_recall/counts.pr").text.contains("AARS")
         }
     }
 }

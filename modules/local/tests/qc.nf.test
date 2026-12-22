@@ -1,0 +1,21 @@
+nextflow_process {
+    name "Test FASTQC"
+    script "../qc.nf"
+    process "FASTQC"
+
+    test("Report basic statistics for the fixture reads") {
+        when {
+            process {
+                """
+                input[0] = ['control', file('$projectDir/tests/generated/control.fastq.gz', checkIfExists: true)]
+                """
+            }
+        }
+        then {
+            assert process.success
+            def report = path(process.out[0][0][1]).text
+            assert report.contains("Basic Statistics")
+            assert report.contains("<td>Total Sequences</td><td>120</td>")
+        }
+    }
+}

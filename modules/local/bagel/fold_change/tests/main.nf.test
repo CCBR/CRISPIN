@@ -1,0 +1,23 @@
+nextflow_process {
+    name "Test BAGEL_FOLD_CHANGE"
+    script "../main.nf"
+    process "BAGEL_FOLD_CHANGE"
+
+    test("Normalize counts against the named control") {
+        when {
+            process {
+                """
+                input[0] = [[control: 'control'],
+                    file('$projectDir/tests/generated/counts.txt', checkIfExists: true)]
+                """
+            }
+        }
+        then {
+            assert process.success
+            def rows = path(process.out.fc[0][1]).readLines()
+            assert rows[0] == "REAGENT_ID\tGENE\ttreated"
+            assert rows.any { it.startsWith("AARS_0\tAARS\t") }
+            assert path(process.out.count_norm[0][1]).readLines().size() == rows.size()
+        }
+    }
+}
