@@ -1,0 +1,26 @@
+nextflow_process {
+    name "Test DRUGZ"
+    script "../main.nf"
+    process "DRUGZ"
+
+    test("Score genes and write guide-level fold changes") {
+        when {
+            params {
+                drugz_remove_genes = "ABCG8"
+            }
+            process {
+                """
+                input[0] = [[control: 'control', ids: 'treated'],
+                    file('$projectDir/tests/generated/counts.txt', checkIfExists: true)]
+                """
+            }
+        }
+        then {
+            assert process.success
+            def rows = path(process.out.txt[0][1]).readLines()
+            assert rows.any { it.startsWith("AARS\t") }
+            assert !rows.any { it.startsWith("ABCG8\t") }
+            assert path(process.out.fc[0][1]).text.contains("AARS_0")
+        }
+    }
+}

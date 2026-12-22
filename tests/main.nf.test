@@ -1,0 +1,54 @@
+nextflow_pipeline {
+    name "Test CRISPIN"
+    script "../main.nf"
+    // The change detector reads the literal script path above.
+    if (System.getenv("CRISPIN_MAIN")) {
+        script System.getenv("CRISPIN_MAIN")
+    }
+    tag "pipeline"
+
+    test("Trim and count reads in containers") {
+        when {
+            params {
+                input = "$projectDir/tests/generated/samplesheet.csv"
+                library = "$projectDir/tests/generated/library.csv"
+                outdir = "$outputDir"
+                mageck_run = false
+                drugz_run = false
+                bagel_run = false
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$outputDir/pipeline_info/samplesheet.valid.csv").text.contains("treated,treated,,1,")
+            def counts = path("$outputDir/mageck_count/crispin_control.count.txt").readLines()
+            assert counts.size() == 13
+            // Cutadapt clips the first synthetic barcode so MAGeCK cannot count it.
+            assert counts.contains("toy0\ttoy_gene_0\t0\t0")
+            assert counts.count { it.endsWith("\t10\t10") } == 11
+        }
+    }
+
+    test("Analyze precomputed counts with MAGeCK, drugZ, and BAGEL") {
+        when {
+            params {
+                input = "$projectDir/tests/generated/samplesheet.csv"
+                count_table = "$projectDir/tests/generated/counts.txt"
+                design_matrix = "$projectDir/tests/generated/design.txt"
+                outdir = "$outputDir"
+                bagel_test_columns = "treated"
+                drugz_remove_genes = "unused"
+                drugz_half_window_size = 25
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$outputDir/mageck_test/counts.gene_summary.txt").text.contains("AARS")
+            assert path("$outputDir/mageck_mle/counts.gene_summary.txt").text.contains("AARS")
+            assert path("$outputDir/drugz/drugz/counts.output.txt").text.contains("AARS")
+            assert path("$outputDir/bagel_precision_recall/counts.pr").text.contains("AARS")
+        }
+    }
+}

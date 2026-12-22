@@ -1,0 +1,24 @@
+nextflow_workflow {
+    name "Test MAGECK"
+    script "../mageck.nf"
+    workflow "MAGECK"
+
+    test("Run both analysis branches when given a design matrix") {
+        when {
+            params {
+                design_matrix = "$projectDir/tests/generated/design.txt"
+            }
+            workflow {
+                """
+                input[0] = Channel.of([[control: 'control', ids: 'treated'],
+                    file('$projectDir/tests/generated/counts.txt', checkIfExists: true)])
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert path(workflow.out.test_gene[0][1]).text.contains("AARS\t")
+            assert path(workflow.out.mle_gene[0][1]).readLines()[0].contains("treatment|beta")
+        }
+    }
+}

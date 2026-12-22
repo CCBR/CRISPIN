@@ -1,0 +1,7 @@
+".":
+  - ./.github/include.yml
+  - ./nf-test.config
+  - ./nextflow.config
+  - ./conf/*.config
+  - ./tests/nf-test.nextflow.config
+  - ./tests/generate_fixtures.py

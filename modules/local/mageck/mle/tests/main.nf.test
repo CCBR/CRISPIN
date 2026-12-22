@@ -1,0 +1,23 @@
+nextflow_process {
+    name "Test MAGECK_MLE"
+    script "../main.nf"
+    process "MAGECK_MLE"
+
+    test("Fit the treatment term in the design matrix") {
+        when {
+            process {
+                """
+                input[0] = [[control: 'control', ids: 'treated'],
+                    file('$projectDir/tests/generated/counts.txt', checkIfExists: true)]
+                input[1] = file('$projectDir/tests/generated/design.txt', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            def rows = path(process.out.gene[0][1]).readLines()
+            assert rows[0].contains("treatment|beta")
+            assert rows.any { it.startsWith("AARS\t") }
+        }
+    }
+}

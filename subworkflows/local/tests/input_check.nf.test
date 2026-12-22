@@ -1,0 +1,21 @@
+nextflow_workflow {
+    name "Test INPUT_CHECK"
+    script "../input_check.nf"
+    workflow "INPUT_CHECK"
+
+    test("Resolve read paths and retain sample-to-control links") {
+        when {
+            workflow {
+                """
+                input[0] = file('$projectDir/tests/generated/samplesheet.csv', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.collectEntries { meta, reads ->
+                [(meta.id): [meta.control, reads.collect { path(it).fileName.toString() }]]
+            } == [control: ["", ["control.fastq.gz"]], treated: ["control", ["treated.fastq.gz"]]]
+        }
+    }
+}

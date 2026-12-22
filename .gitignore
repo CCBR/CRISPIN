@@ -25,6 +25,9 @@ replay_pid*
 
 # nextflow
 .nextflow*
+.nf-test/
+/.nf-test-*.nf
+/tests/generated/
 work/
 data/
 results/
@@ -50,3 +53,6 @@ output/
 /site
 
 /node_modules/
+# pixi environments
+.pixi/*
+!.pixi/config.toml

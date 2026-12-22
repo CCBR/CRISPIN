@@ -73,3 +73,30 @@ crispin = "."
 [tool.setuptools.dynamic]
 version = {file = "VERSION"}
 readme = {file = "README.md"}
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.pypi-dependencies]
+CRISPIN = { path = ".", editable = true }
+
+[tool.pixi.dependencies]
+python = "3.13.*"
+
+[tool.pixi.feature.test]
+channels = ["bioconda"]
+
+[tool.pixi.feature.test.dependencies]
+nextflow = "==25.10.4"
+nf-test = "==0.9.5"
+
+[tool.pixi.feature.test.tasks]
+generate-nf-test-fixtures = "python tests/generate_fixtures.py"
+test-nextflow = { cmd = "nf-test test --ci", depends-on = ["generate-nf-test-fixtures"], env = { CRISPIN_DISABLE_SPOOKER = "1" } }
+lint-nextflow = "nf-core pipelines schema lint"
+
+[tool.pixi.environments]
+default = { solve-group = "default" }
+dev = { features = ["dev"], solve-group = "default" }
+test = { features = ["dev", "test"], solve-group = "default" }

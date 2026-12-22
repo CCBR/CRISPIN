@@ -1,0 +1,22 @@
+nextflow_workflow {
+    name "Test BAGEL"
+    script "../bagel.nf"
+    workflow "BAGEL"
+
+    test("Carry counts through normalization, scoring, and precision-recall") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([[control: 'control'],
+                    file('$projectDir/tests/generated/counts.txt', checkIfExists: true)])
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert path(workflow.out.fold_change[0][1]).text.contains("AARS_0\tAARS\t")
+            assert path(workflow.out.bayes_factor[0][1]).text.contains("AARS\t")
+            assert path(workflow.out.prec_rec[0][1]).text.contains("AARS\t")
+        }
+    }
+}

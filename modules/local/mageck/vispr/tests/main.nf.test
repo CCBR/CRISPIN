@@ -1,0 +1,12 @@
+nextflow_process {
+    name "Test MAGECK_VISPR"
+    script "../main.nf"
+    process "MAGECK_VISPR"
+
+    test("Find the VISPR executable in its container") {
+        then {
+            assert process.success
+            assert path(process.out[0][0]).readLines().any { it.endsWith("/vispr") }
+        }
+    }
+}

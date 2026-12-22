@@ -1,0 +1,25 @@
+nextflow_process {
+    name "Test MAGECK_COUNT"
+    script "../main.nf"
+    process "MAGECK_COUNT"
+
+    test("Count all reads per synthetic library entry") {
+        when {
+            process {
+                """
+                input[0] = [[control: 'control', ids: 'treated'],
+                    [file('$projectDir/tests/generated/treated.fastq.gz', checkIfExists: true)],
+                    [file('$projectDir/tests/generated/control.fastq.gz', checkIfExists: true)]]
+                input[1] = file('$projectDir/tests/generated/library.csv', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            def rows = path(process.out.count[0][1]).readLines()
+            assert rows[0] == "sgRNA\tGene\ttreated\tcontrol"
+            assert rows.size() == 13
+            assert rows[1..-1].every { it.endsWith("\t10\t10") }
+        }
+    }
+}
