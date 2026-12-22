@@ -36,3 +36,26 @@ mkdir -p ~/bin/crispin
 pip install ./CRISPIN -t ~/bin/crispin
 export PATH="$HOME/bin/crispin/bin:$PATH"
 ```
+
+## Nextflow tests
+
+Install [Pixi](https://pixi.sh/) and run these commands from the repository root
+on Linux x86-64:
+
+```sh
+pixi run -e test test-nextflow
+NXF_SYNTAX_PARSER=v2 pixi run -e test test-nextflow
+pixi run -e test lint-nextflow
+```
+
+The pipeline test loads `conf/ci_stub.config` and uses local fixtures. It does
+not need a container runtime. Pixi installs Cutadapt for the stub's version
+check as well as Nextflow, nf-test, and nf-core. To run only the pipeline suite,
+use `pixi run -e test nf-test test tests/main.nf.test`.
+
+On pull requests, CI runs the pipeline smoke test for Nextflow-related changes
+and uses `detect-nf-test-changes` to select affected module and subworkflow
+suites. Shared configuration changes and Nextflow file removals run the full
+suite, as do pushes to `main` and `develop`. Place component suites alongside
+their modules or subworkflows in a `tests/` directory, with a literal `script`
+path so the detector can resolve it.

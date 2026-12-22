@@ -48,6 +48,7 @@ dev = [
     "nf-core >= 3.2.0"
 ]
 test = [
+    "cutadapt",
     "pytest"
 ]
 
@@ -73,3 +74,29 @@ crispin = "."
 [tool.setuptools.dynamic]
 version = {file = "VERSION"}
 readme = {file = "README.md"}
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.pypi-dependencies]
+CRISPIN = { path = ".", editable = true }
+
+[tool.pixi.dependencies]
+python = "3.13.*"
+
+[tool.pixi.feature.test]
+channels = ["bioconda"]
+
+[tool.pixi.feature.test.dependencies]
+nextflow = "==25.10.4"
+nf-test = "==0.9.5"
+
+[tool.pixi.feature.test.tasks]
+test-nextflow = "nf-test test --ci"
+lint-nextflow = "nf-core pipelines schema lint"
+
+[tool.pixi.environments]
+default = { solve-group = "default" }
+dev = { features = ["dev"], solve-group = "default" }
+test = { features = ["dev", "test"], solve-group = "default" }

@@ -14,8 +14,61 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  nf-test-changes:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    outputs:
+      suites: ${{ steps.select.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check for Nextflow changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changes=$(git diff --name-status --no-renames "$BASE_SHA" HEAD -- \
+            '*.nf' '*.nf.test' '*.nf.test.snap' '*.config' '*.groovy' \
+            nextflow_schema.json .github/include.yml pyproject.toml MANIFEST.in \
+            bin/ lib/ modules/ subworkflows/ tests/ assets/lib/yusa_library.csv \
+            ':(exclude,glob)**/*.md')
+          if grep -q $'^D\t' <<< "$changes"; then
+            echo "run-all=true" >> "$GITHUB_OUTPUT"
+          elif [[ -n "$changes" ]]; then
+            echo "detect=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Detect affected nf-test suites
+        id: detect
+        if: steps.changes.outputs.detect == 'true'
+        uses: adamrtalbot/detect-nf-test-changes@accef9459c66baa65dbca647615f088b98eefa9c
+        with:
+          head: ${{ github.sha }}
+          base: ${{ github.event.pull_request.base.sha }}
+          include: .github/include.yml
+      - name: Select nf-test suites
+        id: select
+        env:
+          RUN_ALL: ${{ steps.changes.outputs.run-all }}
+          DETECT: ${{ steps.changes.outputs.detect }}
+          COMPONENTS: ${{ steps.detect.outputs.components }}
+        run: |
+          if [[ "$RUN_ALL" == true ]]; then
+            echo 'suites=["."]' >> "$GITHUB_OUTPUT"
+          elif [[ "$DETECT" == true ]]; then
+            # Keep pipeline coverage even when changed components have no tests yet.
+            suites=$(jq -ce 'if type == "array" then . + ["tests/main.nf.test"] | unique else error("Expected an array of nf-test suites") end' <<< "$COMPONENTS")
+            echo "suites=$suites" >> "$GITHUB_OUTPUT"
+          else
+            echo 'suites=[]' >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: [nf-test-changes]
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.nf-test-changes.result == 'success') }}
+    runs-on: ubuntu-latest
+    env:
+      NF_TEST_SUITES: ${{ github.event_name == 'pull_request' && needs.nf-test-changes.outputs.suites || '["."]' }}
     strategy:
       matrix:
         python-version: ["3.13"]
@@ -31,6 +84,11 @@ jobs:
         uses: nf-core/setup-nextflow@v3
         with:
           version: 25.10.4
+      - name: Install nf-test
+        if: env.NF_TEST_SUITES != '[]'
+        uses: nf-core/setup-nf-test@4069fbbaabe94c08faba4ad261bfa88225ba133f # v2
+        with:
+          version: 0.9.5
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip setuptools
@@ -50,24 +108,32 @@ jobs:
           crispin --version
           crispin --citation
           echo "CRISPIN_MAIN=$(python -c 'from importlib.resources import files; print(files("crispin") / "main.nf")')" >> "$GITHUB_ENV"
-      - name: Test stub run
+      - name: Preview the installed pipeline
         run: |
           cd tests/
           crispin init
           crispin run -profile ci_stub -stub -preview --mode local
-          # Run Nextflow directly so task failures propagate to CI.
-          nextflow run "$CRISPIN_MAIN" -profile ci_stub -stub
-      - name: Test strict-parser stub run
+      - name: Run nf-test
+        if: env.NF_TEST_SUITES != '[]'
+        run: |
+          suites=$(jq -er '.[]' <<< "$NF_TEST_SUITES")
+          mapfile -t paths <<< "$suites"
+          nf-test test --ci --verbose -- "${paths[@]}"
+      - name: Preview the installed pipeline with the strict parser
         env:
           NXF_SYNTAX_PARSER: v2
         run: |
           cd tests/
           crispin run -c conf/ci_stub.config -stub -preview --mode local
-          nextflow run "$CRISPIN_MAIN" -c conf/ci_stub.config -stub
+      - name: Run nf-test with the strict parser
+        if: env.NF_TEST_SUITES != '[]'
+        env:
+          NXF_SYNTAX_PARSER: v2
+        run: nf-test test --ci --verbose tests/main.nf.test
 
   build-status: # https://github.com/orgs/community/discussions/4324#discussioncomment-3477871
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [build, nf-test-changes]
     if: always()
     steps:
       - name: Successful build

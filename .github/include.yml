@@ -1,0 +1,10 @@
+".":
+  - ./.github/include.yml
+  - ./nf-test.config
+  - ./nextflow.config
+  - ./conf/*.config
+  - ./tests/nf-test.nextflow.config
+tests/main.nf.test:
+  - ./assets/lib/yusa_library.csv
+  - ./tests/assets/*
+  - ./tests/data/*
